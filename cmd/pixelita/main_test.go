@@ -79,7 +79,7 @@ func TestSubcommandHelpIsSuccessfulAndGeneratedFromFlags(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, stderr = %q", code, stderr.String())
 	}
-	for _, want := range []string{"usage: pixelita optimize", "-apply", "-format", "-min-psnr"} {
+	for _, want := range []string{"usage: pixelita optimize", "-apply", "-format", "-min-psnr", "-color-profile"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("help missing %q:\n%s", want, stdout.String())
 		}
@@ -138,5 +138,30 @@ func TestViewRecoveryKeepsTheViewCommand(t *testing.T) {
 	}
 	if got := payload.Items[0].NextAction.Args[0]; got != "view" {
 		t.Fatalf("recovery command = %q, want view", got)
+	}
+}
+
+func TestOptimizeColorProfilePolicy(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "input.png")
+	writeTestPNG(t, path)
+	for _, policy := range []string{"preserve", "srgb"} {
+		t.Run(policy, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			code := run([]string{"optimize", path, "--color-profile", policy, "--json"}, &stdout, &stderr)
+			if code != 0 {
+				t.Fatalf("exit=%d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+			}
+			if !json.Valid(stdout.Bytes()) {
+				t.Fatalf("invalid JSON: %s", stdout.String())
+			}
+		})
+	}
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"optimize", path, "--color-profile", "strip", "--json"}, &stdout, &stderr)
+	if code != 2 {
+		t.Fatalf("invalid policy exit=%d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+	}
+	if !json.Valid(stdout.Bytes()) || !strings.Contains(strings.ToLower(stdout.String()), "profile") {
+		t.Fatalf("invalid policy diagnostic: %s", stdout.String())
 	}
 }

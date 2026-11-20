@@ -18,6 +18,7 @@ import (
 )
 
 type ResizeOptions struct {
+	ColorProfile        string
 	Width, Height       int
 	MaxWidth, MaxHeight int
 	Scale               float64
@@ -123,8 +124,15 @@ func Resize(path string, o ResizeOptions) []result.Item {
 		return []result.Item{fail(base, err, "decode error")}
 	}
 	base.BytesBefore = int64(len(raw))
-	if err := imgio.ReencodeRestriction(raw); err != nil {
+	img, metadata, conversion, err := imgio.NormalizeColorProfile(img, raw, o.ColorProfile)
+	if err != nil {
+		return []result.Item{skip(base, "unsupported_color_profile", err.Error())}
+	}
+	if err := imgio.ReencodeRestriction(metadata); err != nil {
 		return []result.Item{skip(base, "unsupported_metadata", err.Error())}
+	}
+	if conversion != nil {
+		base.Metrics["colorConversion"] = conversion
 	}
 	src := imgio.ToNRGBA(img)
 	sw, sh := src.Rect.Dx(), src.Rect.Dy()
@@ -236,6 +244,9 @@ func EncodeAs(img *image.NRGBA, format string, o ResizeOptions, metrics map[stri
 		return nil, "", fmt.Errorf("unsupported output format %q", target)
 	}
 	data, err := imgio.EncodePNG(img)
+	if metrics != nil && metrics["colorConversion"] != nil {
+		data = imgio.MarkSRGB(data)
+	}
 	return data, ".png", err
 }
 

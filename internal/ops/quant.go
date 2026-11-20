@@ -12,18 +12,19 @@ import (
 )
 
 type QuantOptions struct {
-	Colors    int
-	Dither    float64
-	Effort    int
-	MinGain   float64
-	MinPSNR   float64
-	MinSSIM   float64
-	DryRun    bool
-	Replace   bool
-	Suffix    string
-	OutDir    string
-	Output    string
-	Overwrite bool
+	ColorProfile string
+	Colors       int
+	Dither       float64
+	Effort       int
+	MinGain      float64
+	MinPSNR      float64
+	MinSSIM      float64
+	DryRun       bool
+	Replace      bool
+	Suffix       string
+	OutDir       string
+	Output       string
+	Overwrite    bool
 }
 
 func DefaultQuant() QuantOptions {
@@ -44,15 +45,16 @@ func (o QuantOptions) OutputPath(path string) string {
 // QuantResult is what quantising produced, before anything has been decided
 // about whether it is worth keeping.
 type QuantResult struct {
-	RemovedChunks []string
-	Encoded       []byte
-	BytesBefore   int64
-	Colors        int
-	Distinct      int
-	PSNRAlpha     float64
-	PSNR          float64 // +Inf when nothing was lost
-	SSIM          float64
-	DistinctExact bool
+	ColorConversion *imgio.ColorConversion
+	RemovedChunks   []string
+	Encoded         []byte
+	BytesBefore     int64
+	Colors          int
+	Distinct        int
+	PSNRAlpha       float64
+	PSNR            float64 // +Inf when nothing was lost
+	SSIM            float64
+	DistinctExact   bool
 }
 
 // QuantBytes quantises a PNG and returns the candidate without writing it.
@@ -60,6 +62,10 @@ func QuantBytes(path string, o QuantOptions) (QuantResult, string, error) {
 	img, _, raw, err := imgio.Load(path)
 	if err != nil {
 		return QuantResult{}, "decode error", err
+	}
+	img, metadata, conversion, err := imgio.NormalizeColorProfile(img, raw, o.ColorProfile)
+	if err != nil {
+		return QuantResult{}, "unsupported color profile", err
 	}
 
 	q := quant.Quantize(img, quant.Options{
@@ -70,7 +76,7 @@ func QuantBytes(path string, o QuantOptions) (QuantResult, string, error) {
 		return QuantResult{}, "encode error", err
 	}
 
-	encoded, err = imgio.PreservePNGMetadata(raw, encoded)
+	encoded, err = imgio.PreservePNGMetadata(metadata, encoded)
 	if err != nil {
 		return QuantResult{}, "metadata preservation unsupported", err
 	}
@@ -91,8 +97,9 @@ func QuantBytes(path string, o QuantOptions) (QuantResult, string, error) {
 		removed = []string{"iDOT"}
 	}
 	return QuantResult{
-		RemovedChunks: removed,
-		SSIM:          measured.SSIM, PSNRAlpha: measured.PSNRAlpha, DistinctExact: q.DistinctExact,
+		ColorConversion: conversion,
+		RemovedChunks:   removed,
+		SSIM:            measured.SSIM, PSNRAlpha: measured.PSNRAlpha, DistinctExact: q.DistinctExact,
 		Encoded:     encoded,
 		BytesBefore: int64(len(raw)),
 		Colors:      q.Colors,
@@ -108,12 +115,18 @@ func Quant(path string, o QuantOptions) result.Item {
 
 	res, reason, err := QuantBytes(path, o)
 	if err != nil {
+		if reason == "unsupported color profile" {
+			return skip(item, "unsupported_color_profile", err.Error())
+		}
 		return fail(item, err, reason)
 	}
 	item.BytesBefore = res.BytesBefore
 	item.BytesAfter = int64(len(res.Encoded))
 	item.GainPercent = gain(item.BytesBefore, item.BytesAfter)
 	item.Metrics["colors"] = res.Colors
+	if res.ColorConversion != nil {
+		item.Metrics["colorConversion"] = res.ColorConversion
+	}
 	if len(res.RemovedChunks) > 0 {
 		item.Metrics["candidateRemovedChunks"] = res.RemovedChunks
 	}

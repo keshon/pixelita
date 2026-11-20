@@ -3,9 +3,14 @@ package ops
 import (
 	"fmt"
 	"math"
+
+	"github.com/keshon/pixelita/internal/imgio"
 )
 
 func (o QuantOptions) Validate() error {
+	if err := imgio.ValidateColorProfile(o.ColorProfile); err != nil {
+		return err
+	}
 	if o.Replace && o.OutDir != "" {
 		return fmt.Errorf("replace cannot be combined with out-dir")
 	}
@@ -18,6 +23,9 @@ func (o QuantOptions) Validate() error {
 	return nil
 }
 func (o WebPOptions) Validate() error {
+	if err := imgio.ValidateColorProfile(o.ColorProfile); err != nil {
+		return err
+	}
 	if err := (CandidatePolicy{o.MinGain, o.MinPSNR, o.MinSSIM}).Validate(); err != nil {
 		return err
 	}
@@ -37,6 +45,9 @@ func (o JPEGOptions) Validate() error {
 	return (CandidatePolicy{MinGain: o.MinGain}).Validate()
 }
 func (o ResizeOptions) Validate() error {
+	if err := imgio.ValidateColorProfile(o.ColorProfile); err != nil {
+		return err
+	}
 	if o.Replace && o.OutDir != "" {
 		return fmt.Errorf("replace cannot be combined with out-dir")
 	}

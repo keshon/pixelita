@@ -29,6 +29,8 @@ func main() {
 	var jobs int
 	var listFile string
 
+	flag.StringVar(&opt.ColorProfile, "color-profile", "preserve", "profile policy: preserve or srgb; srgb converts supported RGB ICC profiles")
+
 	flag.IntVar(&opt.Quality, "quality", opt.Quality, "lossy quality, 1..100")
 	flag.StringVar(&opt.Mode, "mode", opt.Mode, "encoding mode: lossy, lossless or near-lossless")
 	flag.BoolVar(&opt.SkipPalette, "skip-palette", opt.SkipPalette,

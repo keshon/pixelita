@@ -86,9 +86,18 @@ no SSIM gate unless requested. RGB error under transparent pixels still counts.
   chunks, and refuses metadata that cannot survive palette changes.
   Stale Apple `iDOT` decoding offsets are omitted after re-encoding and named
   in `metrics.candidateRemovedChunks`; ICC, EXIF, and textual chunks are retained.
-- Current WebP conversion and resize reject ICC-profiled or animated PNG inputs
-  that their encoders cannot faithfully carry forward. These are not colour
-  management tools. JPEG-to-WebP applies EXIF orientation before encoding.
+- `--color-profile preserve` is the default. Quantization retains compatible ICC
+  metadata; WebP conversion and resize reject profiles they cannot retain.
+  `--color-profile srgb` explicitly converts supported RGB ICC matrix/TRC
+  profiles to sRGB before quantization, WebP encoding, or resizing. Untagged
+  inputs are unchanged. Invalid profiles and unsupported LUT or CMYK profiles
+  are rejected. Profiles are removed only after the pixels have been converted.
+  Same-format JPEG optimization cannot normalize colour; use WebP conversion
+  or an explicit resize that decodes the image. Fidelity thresholds compare
+  the encoded candidate against the transformed reference.
+- Animated PNG transformation remains unsupported. JPEG-to-WebP applies EXIF
+  orientation before encoding. The `img-quant`, `img-webp`, and `img-resize`
+  wrappers expose the same policy as `-color-profile`.
 - `--overwrite` permits replacing an existing destination. `--replace` permits
   replacing a source. `--delete-source` applies only to explicit WebP conversion
   and removes a source only after verified output and a source-change check.

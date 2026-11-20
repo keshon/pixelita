@@ -44,9 +44,14 @@ PNG quantization and WebP measure decoded candidates; PSNR includes an
 alpha-aware gate. JPEG publication checks decoded pixel identity.
 
 Compatible PNG ancillary chunks are retained. Palette-dependent chunks,
-unsupported critical chunks, and animation prevent palette conversion. ICC
-conversion and animated PNG transformation are unsupported for current WebP
-and resize paths. Inspect reports named PNG and JPEG metadata.
+unsupported critical chunks, and animation prevent palette conversion. The
+`preserve` colour-profile policy retains compatible profiles and rejects decoded
+outputs that cannot retain them. Explicit `srgb` policy converts bounded RGB ICC
+matrix/TRC profiles before encoding or resizing, then removes the source profile.
+Invalid profiles and unsupported LUT/CMYK profiles are errors; untagged images
+are unchanged. Fidelity gates use the transformed reference. Same-format JPEG
+coefficient optimization cannot normalize colour. Animated PNG transformation
+remains unsupported. Inspect reports named PNG and JPEG metadata.
 The known `iDOT` decoding-offset hint is omitted after PNG recompression because
 its offsets describe the original compressed stream. This is explicitly reported
 as `candidateRemovedChunks`, including in preview. Unknown unsafe chunks remain

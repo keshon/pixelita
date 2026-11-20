@@ -14,6 +14,7 @@ import (
 )
 
 type WebPOptions struct {
+	ColorProfile string
 	Quality      int
 	Mode         string // lossy, lossless or near-lossless
 	SkipPalette  bool
@@ -73,6 +74,13 @@ func WebPBytes(path string, o WebPOptions) ([]byte, int64, string, error) {
 	if err != nil {
 		return nil, 0, "decode error", err
 	}
+	img, metadata, _, err := imgio.NormalizeColorProfile(img, raw, o.ColorProfile)
+	if err != nil {
+		return nil, int64(len(raw)), "unsupported color profile", err
+	}
+	if err := imgio.ReencodeRestriction(metadata); err != nil {
+		return nil, int64(len(raw)), "unsupported metadata", err
+	}
 	evaluated, err := EvaluateWebPCandidate(img, int64(len(raw)), enc, CandidatePolicy{})
 	if err != nil {
 		return nil, int64(len(raw)), "encode error", err
@@ -96,7 +104,7 @@ func WebP(path string, o WebPOptions) result.Item {
 		item.Metrics["colourType"] = head.ColourType
 		item.Metrics["width"] = head.Width
 		item.Metrics["height"] = head.Height
-		if o.SkipPalette && head.ColourType == "palette" {
+		if o.SkipPalette && o.ColorProfile != "srgb" && head.ColourType == "palette" {
 			return skip(item, "palette_png_skipped", "palette")
 		}
 	}
@@ -105,12 +113,19 @@ func WebP(path string, o WebPOptions) result.Item {
 	if err != nil {
 		return fail(item, err, "bad options")
 	}
-	if err := imgio.ReencodeRestriction(source); err != nil {
-		return skip(item, "unsupported_metadata", err.Error())
-	}
 	img, _, err := imgio.Decode(source)
 	if err != nil {
 		return fail(item, err, "decode error")
+	}
+	img, metadata, conversion, err := imgio.NormalizeColorProfile(img, source, o.ColorProfile)
+	if err != nil {
+		return skip(item, "unsupported_color_profile", err.Error())
+	}
+	if err := imgio.ReencodeRestriction(metadata); err != nil {
+		return skip(item, "unsupported_metadata", err.Error())
+	}
+	if conversion != nil {
+		item.Metrics["colorConversion"] = conversion
 	}
 	evaluated, err := EvaluateWebPCandidate(img, item.BytesBefore, enc,
 		CandidatePolicy{MinGain: o.MinGain, MinPSNR: o.MinPSNR, MinSSIM: o.MinSSIM})

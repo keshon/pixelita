@@ -26,6 +26,8 @@ func main() {
 	var jobs int
 	var listFile string
 
+	flag.StringVar(&opt.ColorProfile, "color-profile", "preserve", "profile policy: preserve or srgb; srgb converts supported RGB ICC profiles")
+
 	flag.IntVar(&opt.Colors, "colors", opt.Colors, "maximum palette size, 2..256")
 	flag.IntVar(&opt.Colors, "colours", opt.Colors, "alias for -colors")
 	flag.Float64Var(&opt.Dither, "dither", opt.Dither, "Floyd-Steinberg strength, 0 turns it off")

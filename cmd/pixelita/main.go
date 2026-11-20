@@ -99,6 +99,7 @@ func runOptimize(args []string, stdout, stderr io.Writer) int {
 	fs.BoolVar(&req.DeleteSource, "delete-source", false, "delete a source after a verified WebP write")
 	fs.StringVar(&req.OutDir, "out-dir", "", "write outputs in this directory")
 	fs.StringVar(&req.Format, "format", "keep", "keep, webp, or auto; auto compares permitted formats")
+	fs.StringVar(&req.ColorProfile, "color-profile", "preserve", "profile policy: preserve or srgb; srgb converts supported RGB ICC profiles")
 	fs.StringVar(&widths, "widths", "", "comma-separated resize variants; dimensions change only when explicit")
 	optionalFloat(fs, &req.MinGain, "min-gain", "minimum percentage gain; omitted uses strategy default, 0 allows no gain")
 	optionalFloat(fs, &req.MinPSNR, "min-psnr", "minimum PSNR; omitted uses strategy default, 0 disables")

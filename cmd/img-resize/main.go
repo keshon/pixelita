@@ -26,6 +26,8 @@ func main() {
 	var showVersion bool
 	var jobs int
 
+	flag.StringVar(&opt.ColorProfile, "color-profile", "preserve", "profile policy: preserve or srgb; srgb converts supported RGB ICC profiles")
+
 	flag.IntVar(&opt.Width, "width", 0, "target width in pixels, 0 derives it from the height")
 	flag.IntVar(&opt.Height, "height", 0, "target height in pixels, 0 derives it from the width")
 	flag.IntVar(&opt.MaxWidth, "max-width", 0, "shrink anything wider than this, leave the rest alone")

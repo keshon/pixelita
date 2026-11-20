@@ -15,6 +15,8 @@ import (
 )
 
 type OptimizeRequest struct {
+	// ColorProfile is preserve (default) or srgb for supported RGB ICC matrix/TRC conversion.
+	ColorProfile     string
 	Context          context.Context
 	Paths            []string
 	OutDir           string
@@ -134,6 +136,9 @@ func BuildOptimizePlan(req OptimizeRequest) (*Plan, error) {
 		if err != nil {
 			return nil, &ops.PlanError{Code: "unreadable_input", Path: path, Detail: err.Error()}
 		}
+		if req.ColorProfile == "srgb" && head.Format == "jpeg" && len(req.Widths) == 0 && req.Format == "keep" {
+			return nil, &ops.PlanError{Code: "unsupported_color_profile", Path: path, Detail: "same-format JPEG Huffman optimization cannot transform pixels; use webp or resize with color-profile srgb"}
+		}
 		item := PlanItem{Source: path, SourceHash: sha256.Sum256(raw), SourceBytes: int64(len(raw))}
 		switch {
 		case (req.ExactPixels || req.PreserveMetadata) && head.Format != "jpeg":
@@ -245,6 +250,7 @@ func ExecuteOptimize(plan *Plan) *result.Report {
 		switch pi.Strategy {
 		case "png-palette":
 			o := ops.DefaultQuant()
+			o.ColorProfile = plan.Request.ColorProfile
 			o.DryRun, o.Output, o.Replace, o.Overwrite = !plan.Apply, pi.Destinations[0], plan.Request.Replace, plan.Request.Overwrite
 			applyThresholds(&o.MinGain, &o.MinPSNR, &o.MinSSIM, plan.Request)
 			items = []result.Item{ops.Quant(pi.Source, o)}
@@ -257,11 +263,13 @@ func ExecuteOptimize(plan *Plan) *result.Report {
 			items = []result.Item{ops.JPEG(pi.Source, o)}
 		case "webp":
 			o := ops.DefaultWebP()
+			o.ColorProfile = plan.Request.ColorProfile
 			o.DryRun, o.Output, o.DeleteSource, o.Overwrite = !plan.Apply, pi.Destinations[0], plan.Request.DeleteSource, plan.Request.Overwrite
 			applyThresholds(&o.MinGain, &o.MinPSNR, &o.MinSSIM, plan.Request)
 			items = []result.Item{ops.WebP(pi.Source, o)}
 		case "resize":
 			o := ops.DefaultResize()
+			o.ColorProfile = plan.Request.ColorProfile
 			o.Widths, o.OutDir, o.DryRun, o.Replace, o.Overwrite, o.Format = append([]int(nil), plan.Request.Widths...), plan.Request.OutDir, !plan.Apply, plan.Request.Replace, plan.Request.Overwrite, plan.Request.Format
 			items = ops.Resize(pi.Source, o)
 		case "best":
@@ -306,6 +314,15 @@ func applyThresholds(gain, psnr, ssim *float64, req OptimizeRequest) {
 }
 
 func validateOptimize(req OptimizeRequest) error {
+	if err := imgio.ValidateColorProfile(req.ColorProfile); err != nil {
+		return &ops.PlanError{Code: "invalid_color_profile", Detail: err.Error()}
+	}
+	if req.ColorProfile == "srgb" && (req.ExactPixels || req.PreserveMetadata) {
+		return &ops.PlanError{Code: "conflicting_options", Detail: "sRGB conversion changes pixels and profile metadata"}
+	}
+	if req.ColorProfile == "srgb" && req.Format == "auto" {
+		return &ops.PlanError{Code: "conflicting_options", Detail: "sRGB conversion requires explicit keep or webp format"}
+	}
 	if req.Replace && req.OutDir != "" {
 		return &ops.PlanError{Code: "conflicting_permissions", Detail: "replace cannot be combined with out-dir"}
 	}
