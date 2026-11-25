@@ -8,18 +8,17 @@ It calls `internal/ops`, which owns encoding, shared verdicts, verification, and
 safe publication. Codec and metric packages retain their existing boundaries.
 
 `internal/batch` owns path collection and bounded scheduling independently of
-CLI parsing. `internal/result` owns typed outcomes and accounting;
+CLI parsing. `result` owns typed outcomes and accounting;
 `internal/report` renders them as JSON or tables. Neither the engine nor image
 operations import the CLI or rendering packages.
 
 Specialists use engine entry points for quantization, JPEG, WebP, resize, scan,
 comparison, and previews. Parser-specific diagnostics may remain in commands;
-non-CLI callers are also validated by the shared entry points. The API remains
-internal. The root `github.com/keshon/pixelita` package exposes a small public
-Go API for inspect, optimize, compare and capability discovery. It delegates to
-the same engine, returns typed reports, and previews optimization by default.
-Plans remain internal. Callers own filesystem confinement and must explicitly
-enable writing or destructive options. The API is not yet a versioned contract.
+non-CLI callers are also validated by the shared entry points. The root package
+exposes the [Go API](go-api.md). File operations delegate to the batch engine and
+return public result types. In-memory conversion uses the same decoder, color
+handling, resize, encoder and measurements. Callers own filesystem confinement
+and request scheduling.
 
 ## Planning and selection
 
@@ -83,7 +82,7 @@ same fidelity policy and reports dimension resampling.
 
 ## Deliberate limits
 
-There is no GUI, stable public API, new codec, or speculative encoder rewrite.
+A GUI and additional codecs are outside the current scope.
 The encoder algorithms remain unchanged. Runtime defaults cap concurrent files
 at two and decoded/generated preview size at 64 million pixels. Optimization
 and specialist writing/scan requests accept cancellation between files;

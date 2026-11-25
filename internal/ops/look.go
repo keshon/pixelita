@@ -16,7 +16,7 @@ import (
 
 	"github.com/keshon/pixelita/internal/imgio"
 	"github.com/keshon/pixelita/internal/resize"
-	"github.com/keshon/pixelita/internal/result"
+	"github.com/keshon/pixelita/result"
 )
 
 // Look prepares images to be looked at rather than processed.

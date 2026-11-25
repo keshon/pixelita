@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/keshon/pixelita/internal/result"
+	"github.com/keshon/pixelita/result"
 )
 
 const Version = result.Version

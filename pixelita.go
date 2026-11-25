@@ -3,19 +3,61 @@
 // deletion require their separate explicit flags.
 package pixelita
 
-import "github.com/keshon/pixelita/internal/engine"
-import "github.com/keshon/pixelita/internal/result"
+import (
+	"context"
 
-type InspectRequest = engine.InspectRequest
-type OptimizeRequest = engine.OptimizeRequest
+	"github.com/keshon/pixelita/internal/engine"
+	"github.com/keshon/pixelita/result"
+)
+
+type InspectRequest struct {
+	Context context.Context
+	Paths   []string
+	Measure bool
+	Jobs    int
+}
+type OptimizeRequest struct {
+	// ColorProfile is preserve (default) or srgb for supported RGB ICC matrix/TRC conversion.
+	ColorProfile     string
+	Context          context.Context
+	Paths            []string
+	OutDir           string
+	Apply            bool
+	Overwrite        bool
+	Replace          bool
+	DeleteSource     bool
+	Format           string
+	ExactPixels      bool
+	PreserveMetadata bool
+	Widths           []int
+	MinGain          *float64
+	MinPSNR          *float64
+	MinSSIM          *float64
+	Jobs             int
+}
 type Report = result.Report
 type Item = result.Item
-type Capability = engine.Capability
+type Capability struct {
+	ID                 string   `json:"id"`
+	Intents            []string `json:"intents"`
+	InputFormats       []string `json:"inputFormats"`
+	OutputFormat       string   `json:"outputFormat"`
+	Lossiness          string   `json:"lossiness"`
+	Dimensions         string   `json:"dimensions"`
+	Alpha              string   `json:"alpha"`
+	Pixels             string   `json:"pixels"`
+	Metadata           string   `json:"metadata"`
+	Verification       string   `json:"verification"`
+	DestructiveEffects []string `json:"destructiveEffects,omitempty"`
+	Automatic          bool     `json:"automatic"`
+}
 
-func Inspect(req InspectRequest) (*Report, error) { return finish(engine.Inspect(req)) }
+func Inspect(req InspectRequest) (*Report, error) {
+	return finish(engine.Inspect(engine.InspectRequest(req)))
+}
 
 func Optimize(req OptimizeRequest) (*Report, error) {
-	plan, err := engine.BuildOptimizePlan(req)
+	plan, err := engine.BuildOptimizePlan(engine.OptimizeRequest(req))
 	if err != nil {
 		return nil, err
 	}
@@ -40,4 +82,11 @@ func finish(rep *Report, err error) (*Report, error) {
 	return rep, err
 }
 
-func Capabilities() []Capability { return engine.Capabilities() }
+func Capabilities() []Capability {
+	catalog := engine.Capabilities()
+	out := make([]Capability, len(catalog))
+	for i, capability := range catalog {
+		out[i] = Capability(capability)
+	}
+	return out
+}

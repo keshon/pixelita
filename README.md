@@ -139,4 +139,5 @@ and [refactor status](docs/refactor-status.md). Earlier algorithm explanations
 and benchmark numbers are retained as [historical reference](docs/historical-reference.md),
 not claims about the current build.
 
-AVIF, JPEG XL, a GUI, and a stable public Go API remain out of scope. MIT license.
+The [Go API](docs/go-api.md) supports in-memory WebP conversion and typed file
+operations. AVIF, JPEG XL and a GUI remain out of scope. MIT license.

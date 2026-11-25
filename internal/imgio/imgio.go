@@ -6,6 +6,7 @@ package imgio
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"image"
 	"image/draw"
@@ -27,7 +28,13 @@ var Extensions = []string{".png", ".jpg", ".jpeg", ".gif", ".webp"}
 // MaxDecodePixels bounds a single decoded frame before allocating its pixels.
 const MaxDecodePixels = 64_000_000
 
+var ErrPixelLimit = errors.New("image exceeds decode pixel limit")
+
 func Decode(raw []byte) (image.Image, string, error) {
+	return DecodeLimit(raw, MaxDecodePixels)
+}
+
+func DecodeLimit(raw []byte, pixelLimit int) (image.Image, string, error) {
 	var cfg image.Config
 	var err error
 	if isWebP(raw) {
@@ -38,8 +45,8 @@ func Decode(raw []byte) (image.Image, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	if cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width) > MaxDecodePixels/int64(cfg.Height) {
-		return nil, "", fmt.Errorf("image exceeds decode limit of %d pixels", MaxDecodePixels)
+	if cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width) > int64(pixelLimit)/int64(cfg.Height) {
+		return nil, "", fmt.Errorf("%w: %d pixels", ErrPixelLimit, pixelLimit)
 	}
 	if isWebP(raw) {
 		img, err := decodeWebP(raw)

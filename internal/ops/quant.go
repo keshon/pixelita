@@ -8,7 +8,7 @@ import (
 	"github.com/keshon/pixelita/internal/imgio"
 	"github.com/keshon/pixelita/internal/metric"
 	"github.com/keshon/pixelita/internal/quant"
-	"github.com/keshon/pixelita/internal/result"
+	"github.com/keshon/pixelita/result"
 )
 
 type QuantOptions struct {

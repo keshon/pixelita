@@ -10,7 +10,7 @@ import (
 	webp "github.com/mayahiro/go-webp"
 
 	"github.com/keshon/pixelita/internal/imgio"
-	"github.com/keshon/pixelita/internal/result"
+	"github.com/keshon/pixelita/result"
 )
 
 type WebPOptions struct {

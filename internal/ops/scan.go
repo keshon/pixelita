@@ -13,7 +13,7 @@ import (
 	"github.com/keshon/pixelita/internal/metric"
 	"github.com/keshon/pixelita/internal/quant"
 	"github.com/keshon/pixelita/internal/resize"
-	"github.com/keshon/pixelita/internal/result"
+	"github.com/keshon/pixelita/result"
 )
 
 type ScanOptions struct {

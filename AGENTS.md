@@ -90,7 +90,7 @@ errors. Directories may contain unrelated files and may produce an empty result.
 |---|---|
 | `internal/engine` | Typed plans, canonical routing, and the static capability catalog |
 | `internal/ops` | Image operations and current per-file decisions |
-| `internal/result` | Typed outcomes, schema envelope, and accounting |
+| `result` | Typed outcomes, schema envelope, and accounting |
 | `internal/report` | Table and JSON rendering |
 | `internal/batch` | Path collection and bounded scheduling |
 | `internal/quant` | Histogram, median cut, k-means, and dithered remap |

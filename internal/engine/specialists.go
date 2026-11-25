@@ -7,7 +7,7 @@ import (
 	"github.com/keshon/pixelita/internal/batch"
 	"github.com/keshon/pixelita/internal/imgio"
 	"github.com/keshon/pixelita/internal/ops"
-	"github.com/keshon/pixelita/internal/result"
+	"github.com/keshon/pixelita/result"
 )
 
 type BatchRequest struct {

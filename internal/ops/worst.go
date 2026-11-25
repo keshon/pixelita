@@ -9,7 +9,7 @@ import (
 	"github.com/keshon/pixelita/internal/imgio"
 	"github.com/keshon/pixelita/internal/metric"
 	"github.com/keshon/pixelita/internal/resize"
-	"github.com/keshon/pixelita/internal/result"
+	"github.com/keshon/pixelita/result"
 )
 
 // This file is about sets of regions rather than one region at a time.
