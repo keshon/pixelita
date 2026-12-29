@@ -138,3 +138,17 @@ QUANT_BENCH_IMAGE=/path/to/photo.png go test ./internal/quant -bench Phases
 
 Comments explain constraints, measurements, and non-obvious decisions. They do
 not narrate code that is already clear.
+
+## Go changes
+
+Apply [Go style](.agents/skills/go-style/SKILL.md) to Go edits and reviews.
+Use [Go architecture](.agents/skills/go-architecture/SKILL.md) for package
+layout, ownership changes and structural reviews.
+
+## Shared Go skills
+
+Use a substantive `<package>.go` for new or restructured multi-file packages
+and `cmd/<command>/main.go` for commands. Keep project-specific rules here. The two Go
+skills are local copies maintained in OREM. From an OREM checkout alongside
+this repository, run `python .agents/sync_go_skills.py pixelita`
+to check for drift. Pass `--write` to update clean copies from OREM.
